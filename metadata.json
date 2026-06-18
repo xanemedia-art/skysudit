@@ -1,0 +1,6 @@
+{
+  "name": "Drone Inventory Auditor",
+  "description": "An interactive dashboard and Google Sheets integrated tool for planning, sourcing, and tracking drone-based inventory auditing system expenses, component specifications, and operational costs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
