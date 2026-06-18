@@ -118,6 +118,36 @@ const BLUEPRINT_COMPONENTS: ComponentDetail[] = [
     firmwareAPI: 'DSHOT1200 high-speed digital flight protocol with bi-directional RPM filtering arrays.',
     sourcingPart: 'AeroDrive Motor 2204-2300KV + BLHeli Stack',
     hotspot: { x: 26, y: 52 }
+  },
+  {
+    id: 'screws',
+    name: 'M3 Titanium Fasteners & Spacers Set',
+    subsystem: 'Structural / Assembly Fasteners',
+    electricalSpecs: 'Non-conductive nylon washer isolation. Galvanic corrosion prevention layout.',
+    mechanicalSpecs: 'M3 thread size, assorted lengths (6mm to 16mm). High tensile strength titanium alloy. Lightweight design (18g total set).',
+    interfaces: 'Hex socket drive. Mounts directly into T700 carbon fiber pre-drilled layout.',
+    pinouts: [
+      'Mechanical attachment only. No active electrical pins.',
+      'Includes thread-locking compound (Loctite 243) pre-applied.'
+    ],
+    firmwareAPI: 'N/A: Torqued to engineering specs of 0.8 Nm for optimal flight vibration resistance.',
+    sourcingPart: 'Titanium-Fasteners-M3-Assortment-Kit',
+    hotspot: { x: 38, y: 62 }
+  },
+  {
+    id: 'plastics',
+    name: 'PETG / Polycarbonate 3D Printed Protection Enclosure',
+    subsystem: 'Physical Protection & Sensor Shrouding',
+    electricalSpecs: 'Highly insulative dielectric material. Static-dissipative top coating.',
+    mechanicalSpecs: '1.6mm wall thickness custom print. High impact strength PETG plastic. Dustproof rating IP54 for electronics compartment.',
+    interfaces: 'Snap-fit joints with additional M3 screw locking anchors.',
+    pinouts: [
+      'Mechanical attachment only. No active electrical pins.',
+      'Grounded shielding lining (copper tape) applied inside the main core shell.'
+    ],
+    firmwareAPI: 'N/A: Structured venting channels designed for 2.2 CFM passive heat dissipation.',
+    sourcingPart: 'Xane-3D-PETG-Custom-Print-Enclosure-V2',
+    hotspot: { x: 62, y: 38 }
   }
 ];
 
@@ -540,6 +570,95 @@ export function BlueprintTab() {
     ctx.arc(lensRight.x, lensRight.y, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
+    // RENDER SCREWS AND STRUCTURAL FASTENERS
+    const isScrewsSelected = selectedComp.id === 'screws';
+    ctx.save();
+    if (isScrewsSelected) {
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#ffffff';
+    }
+    ctx.fillStyle = isScrewsSelected ? '#f8fafc' : '#94a3b8';
+    ctx.strokeStyle = isScrewsSelected ? '#ffffff' : '#475569';
+    ctx.lineWidth = 1;
+
+    // Screw position coordinates in 3D: corners of top/bottom plate and motors
+    const screwPositions = [
+      { x: -fSizeX + 4, y: -fSizeY, z: -fSizeZ + 4 },
+      { x: fSizeX - 4, y: -fSizeY, z: -fSizeZ + 4 },
+      { x: fSizeX - 4, y: -fSizeY, z: fSizeZ - 4 },
+      { x: -fSizeX + 4, y: -fSizeY, z: fSizeZ - 4 },
+      
+      { x: -fSizeX + 4, y: fSizeY, z: -fSizeZ + 4 },
+      { x: fSizeX - 4, y: fSizeY, z: -fSizeZ + 4 },
+      { x: fSizeX - 4, y: fSizeY, z: fSizeZ - 4 },
+      { x: -fSizeX + 4, y: fSizeY, z: fSizeZ - 4 },
+    ];
+
+    armTargets.forEach(target => {
+      // Screws on motor mounts
+      screwPositions.push(
+        { x: target.x - 6, y: target.y - 12, z: target.z - 6 },
+        { x: target.x + 6, y: target.y - 12, z: target.z + 6 }
+      );
+    });
+
+    screwPositions.forEach(pos => {
+      const pScrew = projectPoint(pos.x, pos.y, pos.z, centerX, centerY, pRad, yRad, rRad);
+      ctx.beginPath();
+      ctx.arc(pScrew.x, pScrew.y, isScrewsSelected ? 3.2 : 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // RENDER PETG / NYLON PROTECTIVE CANOPY (PLASTICS)
+    const isPlasticsSelected = selectedComp.id === 'plastics';
+    ctx.save();
+    if (isPlasticsSelected) {
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#22d3ee';
+    }
+    ctx.strokeStyle = isPlasticsSelected ? '#22d3ee' : 'rgba(99, 102, 241, 0.35)';
+    ctx.lineWidth = isPlasticsSelected ? 2.2 : 1.0;
+    ctx.fillStyle = isPlasticsSelected ? 'rgba(34, 211, 238, 0.22)' : 'rgba(99, 102, 241, 0.07)';
+
+    // Canopy vertices (curved protection shell over processor stack)
+    const canopyWidth = fSizeX + 2;
+    const canopyLength = fSizeZ - 10;
+    const canopyCoords = [
+      { x: -canopyWidth, y: -fSizeY, z: -canopyLength },
+      { x: -canopyWidth * 0.7, y: -fSizeY - 14, z: -canopyLength },
+      { x: canopyWidth * 0.7, y: -fSizeY - 14, z: -canopyLength },
+      { x: canopyWidth, y: -fSizeY, z: -canopyLength },
+      
+      { x: canopyWidth, y: -fSizeY, z: canopyLength },
+      { x: canopyWidth * 0.7, y: -fSizeY - 14, z: canopyLength },
+      { x: -canopyWidth * 0.7, y: -fSizeY - 14, z: canopyLength },
+      { x: -canopyWidth, y: -fSizeY, z: canopyLength },
+    ];
+
+    const projCanopy = canopyCoords.map(p => projectPoint(p.x, p.y, p.z, centerX, centerY, pRad, yRad, rRad));
+
+    // Draw main canopy body polygons
+    ctx.beginPath();
+    ctx.moveTo(projCanopy[0].x, projCanopy[0].y);
+    for (let k = 1; k < 8; k++) {
+      ctx.lineTo(projCanopy[k].x, projCanopy[k].y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Draw rib-lines for mechanical styling
+    ctx.beginPath();
+    ctx.moveTo(projCanopy[1].x, projCanopy[1].y);
+    ctx.lineTo(projCanopy[6].x, projCanopy[6].y);
+    ctx.moveTo(projCanopy[2].x, projCanopy[2].y);
+    ctx.lineTo(projCanopy[5].x, projCanopy[5].y);
+    ctx.stroke();
+
+    ctx.restore();
+
     // LASER SCAN TARGET PROJECTION (Emitted straight downwards outwards)
     if (laserActive) {
       // Cast down vertically
@@ -560,8 +679,8 @@ export function BlueprintTab() {
       ctx.strokeRect(pLaserEnd.x - 12, pLaserEnd.y - 4, 24, 8);
     }
 
-    // DRAW SCHEMATIC ANNOTATION TAG IF IN BLUEPRINT HOTSPOT LOOKUP MODE
-    if (viewMode === 'blueprint') {
+    // DRAW SCHEMATIC ANNOTATION TAG IF IN BLUEPRINT HOTSPOT LOOKUP MODE OR SHOWCASE HIGHLIGHT MODE
+    if (viewMode === 'blueprint' || viewMode === 'showcase') {
       // Find where selected element's hotspot translates to coordinates
       // We map hotspot indexes roughly to components points
       let target3D = { x: 0, y: 0, z: 0 };
@@ -571,29 +690,45 @@ export function BlueprintTab() {
       else if (selectedComp.id === 'camera') target3D = { x: 0, y: -5, z: 55 };
       else if (selectedComp.id === 'lidar') target3D = { x: 0, y: -35, z: -50 };
       else if (selectedComp.id === 'propulsion') target3D = { x: -armDistance, y: motorMountZ, z: armDistance };
+      else if (selectedComp.id === 'screws') target3D = { x: -fSizeX + 4, y: -fSizeY, z: -fSizeZ + 4 };
+      else if (selectedComp.id === 'plastics') target3D = { x: 0, y: -fSizeY - 14, z: 0 };
 
       const pSpot = projectPoint(target3D.x, target3D.y, target3D.z, centerX, centerY, pRad, yRad, rRad);
 
-      // Anchor pulsating locator node
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
-      ctx.beginPath();
-      ctx.arc(pSpot.x, pSpot.y, 16, 0, Math.PI * 2);
-      ctx.fill();
+      if (viewMode === 'blueprint') {
+        // Anchor pulsating locator node
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        ctx.beginPath();
+        ctx.arc(pSpot.x, pSpot.y, 16, 0, Math.PI * 2);
+        ctx.fill();
 
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(pSpot.x, pSpot.y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(pSpot.x, pSpot.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
 
-      // Connector pin wire to right box
-      ctx.strokeStyle = 'rgba(239,68,68,0.7)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(pSpot.x, pSpot.y);
-      ctx.lineTo(width - 50, pSpot.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
+        // Connector pin wire to right box
+        ctx.strokeStyle = 'rgba(239,68,68,0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pSpot.x, pSpot.y);
+        ctx.lineTo(width - 50, pSpot.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Showcase mode locator: beautiful neon cyan target ring halo
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.85)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(pSpot.x, pSpot.y, 14 + Math.sin(rotationalTick * 0.08) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(pSpot.x, pSpot.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
   }, [pitch, yaw, roll, scale, autoRotate, rotorSpeed, laserActive, lidarSweepActive, chassisMaterial, viewMode, selectedComp, rotationalTick]);
@@ -861,7 +996,7 @@ export function BlueprintTab() {
                 {/* Hotspots Quick Selection Pill list bar and instructions */}
                 <div className="space-y-1 pt-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Choose module to view logic connections</span>
-                  <div className="grid grid-cols-3 gap-1 pt-1.5">
+                  <div className="grid grid-cols-4 gap-1 pt-1.5">
                     {BLUEPRINT_COMPONENTS.map((comp) => {
                       const IsSelected = selectedComp.id === comp.id;
                       return (
@@ -886,7 +1021,7 @@ export function BlueprintTab() {
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                     <Maximize2 className="h-3 w-3 text-slate-500" /> Physical Dimension / Footprint
                   </span>
-                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-350 border-slate-300">
+                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-300">
                     {selectedComp.mechanicalSpecs}
                   </p>
                 </div>
@@ -896,7 +1031,7 @@ export function BlueprintTab() {
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                     <Zap className="h-3 w-3 text-amber-500" /> Power / Electrical Draw
                   </span>
-                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-350 border-slate-300">
+                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-300">
                     {selectedComp.electricalSpecs}
                   </p>
                 </div>
@@ -906,7 +1041,7 @@ export function BlueprintTab() {
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                     <Info className="h-3 w-3 text-slate-500" /> interface bus configuration
                   </span>
-                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-350 border-slate-300">
+                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-300">
                     {selectedComp.interfaces}
                   </p>
                 </div>
@@ -928,7 +1063,7 @@ export function BlueprintTab() {
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                     <Cpu className="h-3 w-3 text-slate-500" /> Device SDK integrations
                   </span>
-                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-350 border-slate-300">
+                  <p className="text-slate-800 text-xs font-medium leading-relaxed pl-3 border-l-2 border-slate-300">
                     {selectedComp.firmwareAPI}
                   </p>
                 </div>
@@ -938,11 +1073,55 @@ export function BlueprintTab() {
           ) : (
               // INSIGHTFUL INVESTOR PRESENTATION NOTES VIEW
               <div className="space-y-4">
-                <div className="border-b border-slate-205 pb-3">
-                  <h3 className="text-sm font-bold text-slate-905 text-slate-900 tracking-wide uppercase">
+                <div className="border-b border-slate-200 pb-3">
+                  <h3 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
                     Investor Assessment deck
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">UAV drone prototype capability audit highlights.</p>
+                </div>
+
+                {/* Hotspots Quick Selection for Showcase */}
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Select physical unit to showcase</span>
+                  <div className="grid grid-cols-4 gap-1 pt-1.5">
+                    {BLUEPRINT_COMPONENTS.map((comp) => {
+                      const IsSelected = selectedComp.id === comp.id;
+                      return (
+                        <button
+                          key={comp.id}
+                          onClick={() => setSelectedComp(comp)}
+                          className={`px-1.5 py-1 rounded text-[9px] font-extrabold uppercase truncate tracking-wider transition border ${
+                            IsSelected
+                              ? 'bg-cyan-600 border-cyan-500 text-white shadow-sm font-black'
+                              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          {comp.id}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Dynamic highlighted component description */}
+                <div className="p-3.5 bg-cyan-50/20 border border-cyan-100/50 rounded-lg space-y-1.5 animate-fade-in" key={selectedComp.id}>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[9px] font-extrabold text-cyan-600 uppercase tracking-wider font-mono">Showcasing Component</span>
+                    <span className="text-[9px] font-bold text-slate-400 font-mono">Part Ref: {selectedComp.sourcingPart}</span>
+                  </div>
+                  <h4 className="text-xs font-black text-slate-900 uppercase tracking-wide">
+                    {selectedComp.name}
+                  </h4>
+                  <p className="text-slate-600 leading-relaxed font-semibold text-xs">
+                    {selectedComp.id === 'frame' && "Toray T700 dry carbon body with integrated ducted guards ensures absolute crash-resilience in tight aisle spaces, avoiding costly hardware downtime."}
+                    {selectedComp.id === 'coprocessor' && "Local edge intelligence executing deep learning neural networks. Runs real-time sensor fusion and neural verification loops without latency."}
+                    {selectedComp.id === 'rfid' && "ThingMagic RFID payload reads inventory in bulk from up to 4m, enabling rapid audits without direct line-of-sight constraints."}
+                    {selectedComp.id === 'camera' && "Intel RealSense active stereo camera outputs millions of depth points, enabling 3D navigation and exact vertical shelf leveling."}
+                    {selectedComp.id === 'lidar' && "DToF LiDAR range finder maps coordinates at 4500Hz, enabling high-fidelity SLAM localization inside GPS-denied environments."}
+                    {selectedComp.id === 'propulsion' && "Synchronized brushless motors running DSHOT1200 flight protocols provide microsecond thrust reactions for ultra-stable hovering."}
+                    {selectedComp.id === 'screws' && "Assorted titanium alloy M3 hardware secures all flight-critical components, eliminating galvanic corrosion while shaving 24g off total airframe weight."}
+                    {selectedComp.id === 'plastics' && "Static-dissipative PETG protective canopy seals the motherboard stack against warehouse dust, featuring optimized air vents for passive cooling."}
+                  </p>
                 </div>
 
                 {/* Investor Quick pitching facts */}
@@ -963,7 +1142,7 @@ export function BlueprintTab() {
                     <span className="font-extrabold text-indigo-900 block flex items-center gap-1 text-[11px] uppercase tracking-wider">
                       🔋 42-Minute continuous runtime capacity
                     </span>
-                    <p className="text-indigo-950 font-medium text-slate-600 leading-relaxed">
+                    <p className="text-indigo-950 font-medium text-slate-650 text-slate-600 leading-relaxed">
                       Custom BLHeli micro-motors are running on a synchronized 3S aerospace-grade Li-Ion stack structure, providing dual redundancy thrust with full emergency safety parachute landing mechanisms.
                     </p>
                   </div>
@@ -983,7 +1162,7 @@ export function BlueprintTab() {
                     <span className="font-extrabold text-amber-900 block flex items-center gap-1 text-[11px] uppercase tracking-wider">
                       ⚙ Mass Scalability
                     </span>
-                    <p className="text-slate-600 leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed font-medium">
                       Low components tooling constraints allow the total structural assembly and PCB stacks to scale with direct marginal costs under <strong className="text-slate-900">$1,600 / kit</strong>.
                     </p>
                   </div>

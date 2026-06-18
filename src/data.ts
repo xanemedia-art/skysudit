@@ -63,6 +63,24 @@ export const INITIAL_DRONE_SPECS: DroneSpec[] = [
     sourcedFrom: 'Skycharge B2B Enterprise ($2,200)',
     importance: 'High',
     notes: 'Sealed ground pad that engages automatically when the drone lands between flight logs.'
+  },
+  {
+    id: 's8',
+    name: 'M3 Titanium Fasteners Stack',
+    category: 'Drone Hardware',
+    value: 'M3 hex titanium alloy screws & spacers',
+    sourcedFrom: 'Industrial Fastener Supply ($25)',
+    importance: 'Medium',
+    notes: 'Secures flight controller stacks, motors, camera mount brackets, and guards.'
+  },
+  {
+    id: 's9',
+    name: 'PETG Plastic 3D Enclosures',
+    category: 'Drone Hardware',
+    value: '3D printed impact-resistant PETG / Nylon shell',
+    sourcedFrom: 'Xane Media FabLab ($45)',
+    importance: 'High',
+    notes: 'Protects Jetson processor core, LiDAR tower, and shields electrical buses from dust.'
   }
 ];
 
@@ -122,6 +140,22 @@ export const INITIAL_HARDWARE_COSTS: HardwareCostItem[] = [
     quantity: 3,
     unitCost: 150,
     notes: 'Rotating pool allows 24/7 scanning cycle capability.'
+  },
+  {
+    id: 'h8',
+    component: 'M3 Hex Titanium Fasteners Stack',
+    specifications: 'High-tensile corrosion-resistant titanium screws, nuts, and standoffs',
+    quantity: 1,
+    unitCost: 25,
+    notes: 'Assembles frame structural plates and holds sensors in place.'
+  },
+  {
+    id: 'h9',
+    component: 'PETG Plastic 3D Enclosures & Brackets',
+    specifications: 'Custom 3D printed protective casing and mounts in PETG / Nylon',
+    quantity: 1,
+    unitCost: 45,
+    notes: 'Weather-seals the processor unit and mounts scanner payload.'
   }
 ];
 
