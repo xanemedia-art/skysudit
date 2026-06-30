@@ -5,6 +5,7 @@ import { SpecsTab } from './components/SpecsTab';
 import { CostsTab } from './components/CostsTab';
 import { SimulatorTab } from './components/SimulatorTab';
 import { BlueprintTab } from './components/BlueprintTab';
+import { BOMTab } from './components/BOMTab';
 
 import {
   INITIAL_DRONE_SPECS,
@@ -309,6 +310,10 @@ export default function App() {
 
         {currentTab === 'blueprint' && (
           <BlueprintTab />
+        )}
+
+        {currentTab === 'bom' && (
+          <BOMTab />
         )}
         
       </main>

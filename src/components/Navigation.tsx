@@ -1,5 +1,5 @@
 import { type User } from 'firebase/auth';
-import { LayoutDashboard, Settings, DollarSign, Cpu, LogOut, CheckCircle, RefreshCw, Layers, Wrench } from 'lucide-react';
+import { LayoutDashboard, Settings, DollarSign, Cpu, LogOut, CheckCircle, RefreshCw, Layers, Wrench, ClipboardList } from 'lucide-react';
 
 interface NavigationProps {
   currentTab: string;
@@ -52,6 +52,7 @@ export function Navigation({
             { id: 'specs', label: 'Specs Sourcing', icon: Settings },
             { id: 'costs', label: 'Budget Details', icon: DollarSign },
             { id: 'blueprint', label: 'CAD Blueprint', icon: Wrench },
+            { id: 'bom', label: 'BOM Detail', icon: ClipboardList },
             { id: 'simulator', label: 'Aisle Simulator', icon: Layers },
           ].map((tab) => {
             const IconComponent = tab.icon;
@@ -147,6 +148,7 @@ export function Navigation({
           { id: 'specs', label: 'Specs', icon: Settings },
           { id: 'costs', label: 'Budget', icon: DollarSign },
           { id: 'blueprint', label: 'Blueprint', icon: Wrench },
+          { id: 'bom', label: 'BOM', icon: ClipboardList },
           { id: 'simulator', label: 'Map Scan', icon: Layers },
         ].map((tab) => {
           const IconComponent = tab.icon;

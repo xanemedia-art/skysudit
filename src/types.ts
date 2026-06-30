@@ -44,3 +44,16 @@ export interface SpreadsheetStatus {
   url?: string;
   id?: string;
 }
+
+export interface BOMItem {
+  id: string;
+  mpn: string;
+  name: string;
+  category: 'Hardware' | 'Software';
+  subsystem: string;
+  specification: string;
+  quantity: number;
+  unitCost: number;
+  source: string;
+  certification: string;
+}
